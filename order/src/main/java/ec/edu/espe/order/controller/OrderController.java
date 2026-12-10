@@ -37,7 +37,7 @@ public class OrderController {
     public OrderResponse create(@Valid @RequestBody CreateOrderRequest request, HttpServletRequest servletRequest) {
         AuthenticatedUser user = currentUser(servletRequest);
         request.setUserId(user.userId());
-        return service.create(request);
+        return service.create(request, servletRequest.getHeader("Authorization"));
     }
 
     @GetMapping

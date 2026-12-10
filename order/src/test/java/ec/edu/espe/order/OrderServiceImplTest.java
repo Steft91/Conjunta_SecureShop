@@ -8,6 +8,7 @@ import ec.edu.espe.order.entity.Order;
 import ec.edu.espe.order.entity.OrderStatus;
 import ec.edu.espe.order.exception.BussinessException;
 import ec.edu.espe.order.repository.OrderRepository;
+import ec.edu.espe.order.integration.ProductServiceClient;
 import ec.edu.espe.order.service.impl.OrderServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +34,9 @@ class OrderServiceImplTest {
     @Mock
     private OrderRepository repository;
 
+    @Mock
+    private ProductServiceClient productServiceClient;
+
     @InjectMocks
     private OrderServiceImpl service;
 
@@ -41,7 +45,7 @@ class OrderServiceImplTest {
         CreateOrderRequest request = requestWithItem(new BigDecimal("19.90"), 3);
         when(repository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        OrderResponse response = service.create(request);
+        OrderResponse response = service.create(request, null);
 
         assertThat(response.getStatus()).isEqualTo(OrderStatus.PENDING);
         assertThat(response.getTotal()).isEqualByComparingTo("59.70");
@@ -56,7 +60,7 @@ class OrderServiceImplTest {
         CreateOrderItemRequest duplicate = request.getItems().getFirst();
         request.setItems(List.of(duplicate, duplicate));
 
-        assertThatThrownBy(() -> service.create(request))
+        assertThatThrownBy(() -> service.create(request, null))
                 .isInstanceOf(BussinessException.class)
                 .extracting("status")
                 .isEqualTo(HttpStatus.CONFLICT);

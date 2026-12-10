@@ -8,3 +8,5 @@ spring:
 services:
   users:
     url: ${USERS_SERVICE_URL:http://users:3001}
+  products:
+    url: ${PRODUCTS_SERVICE_URL:http://products:8000}
