@@ -8,7 +8,6 @@ import ec.edu.espe.order.exception.BussinessException;
 import ec.edu.espe.order.repository.OrderRepository;
 import ec.edu.espe.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -60,43 +59,101 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
-        return null;
+        return repository.findByUserIdAndDeletedAtIsNull(userId, pageable).map(this::toResponse);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public OrderResponse findById(UUID id) {
-        return null;
+        return toResponse(requireOrder(id));
     }
 
     @Override
+    @Transactional
     public OrderResponse replace(UUID id, ReplaceOrderRequest request) {
-        return null;
+        Order order = requireOrder(id);
+        requirePending(order);
+        validateDistinctProducts(request.getItems());
+
+        order.getItems().clear();
+        for (CreateOrderItemRequest item : request.getItems()) {
+            order.addItem(newItem(item));
+        }
+        order.setObservations(request.getObservations());
+        recalculate(order);
+        return toResponse(order);
     }
 
     @Override
+    @Transactional
     public OrderResponse changeStatus(UUID id, UpdateOrderStatusRequest request) {
-        return null;
+        Order order = requireOrder(id);
+        OrderStatus nextStatus = request.getStatus();
+        if (!isAllowedTransition(order.getStatus(), nextStatus)) {
+            throw new BussinessException(HttpStatus.CONFLICT,
+                    "Transición de estado no permitida: " + order.getStatus() + " -> " + nextStatus);
+        }
+        order.setStatus(nextStatus);
+        order.touch();
+        return toResponse(order);
     }
 
     @Override
+    @Transactional
     public OrderResponse addItem(UUID orderId, CreateOrderItemRequest request) {
-        return null;
+        Order order = requireOrder(orderId);
+        requirePending(order);
+        if (order.getItems().stream().anyMatch(item -> item.getProductId().equals(request.getProductId()))) {
+            throw new BussinessException(HttpStatus.CONFLICT,
+                    "No se puede repetir productId dentro de una orden; aumente quantity");
+        }
+        if (order.getItems().size() >= 100) {
+            throw new BussinessException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "La orden no puede contener más de 100 ítems");
+        }
+        order.addItem(newItem(request));
+        recalculate(order);
+        return toResponse(order);
     }
 
     @Override
+    @Transactional
     public OrderResponse changeItemQuantity(UUID orderId, UUID itemId, UpdateItemQuantityRequest request) {
-        return null;
+        Order order = requireOrder(orderId);
+        requirePending(order);
+        OrderItem item = requireItem(order, itemId);
+        item.setQuantity(request.getQuantity());
+        item.setSubtotal(calculateLine(item.getUnitPrice(), item.getQuantity()));
+        recalculate(order);
+        return toResponse(order);
     }
 
     @Override
+    @Transactional
     public OrderResponse removeItem(UUID orderId, UUID itemId) {
-        return null;
+        Order order = requireOrder(orderId);
+        requirePending(order);
+        if (order.getItems().size() == 1) {
+            throw new BussinessException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Una orden debe conservar al menos un ítem");
+        }
+        order.removeItem(requireItem(order, itemId));
+        recalculate(order);
+        return toResponse(order);
     }
 
     @Override
+    @Transactional
     public void softDelete(UUID id) {
-
+        Order order = requireOrder(id);
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            throw new BussinessException(HttpStatus.CONFLICT,
+                    "No se puede eliminar una orden completada");
+        }
+        order.setDeletedAt(java.time.Instant.now());
+        order.touch();
     }
 
 
@@ -116,6 +173,17 @@ public class OrderServiceImpl implements OrderService {
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new BussinessException(HttpStatus.CONFLICT, "Solo se permiten cambios en órdenes PENDING");
         }
+    }
+
+    private boolean isAllowedTransition(OrderStatus current, OrderStatus next) {
+        if (current == next) {
+            return false;
+        }
+        return switch (current) {
+            case PENDING -> next == OrderStatus.CONFIRMED || next == OrderStatus.CANCELLED;
+            case CONFIRMED -> next == OrderStatus.COMPLETED || next == OrderStatus.CANCELLED;
+            case COMPLETED, CANCELLED -> false;
+        };
     }
 
     private void validateDistinctProducts(List<CreateOrderItemRequest> inputs) {

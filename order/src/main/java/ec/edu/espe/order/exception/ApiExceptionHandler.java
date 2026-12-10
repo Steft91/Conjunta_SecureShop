@@ -35,6 +35,12 @@ public class ApiExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, "JSON, tipo de dato o UUID inválido", request, Map.of());
     }
 
+    @ExceptionHandler(ArithmeticException.class)
+    public ResponseEntity<ApiError> arithmetic(ArithmeticException exception, HttpServletRequest request) {
+        return response(HttpStatus.UNPROCESSABLE_ENTITY,
+                "Los importes deben tener como máximo dos decimales", request, Map.of());
+    }
+
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ApiError> concurrency(OptimisticLockingFailureException exception,
                                                 HttpServletRequest request) {

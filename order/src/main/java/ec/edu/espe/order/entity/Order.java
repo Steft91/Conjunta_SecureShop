@@ -62,7 +62,7 @@ public class Order {
             cascade = CascadeType.ALL,
             orphanRemoval = true)
     @Setter(AccessLevel.NONE)
-    private List<OrderItem> items;
+    private List<OrderItem> items = new ArrayList<>();
 
     @PrePersist
     void prePersist() {

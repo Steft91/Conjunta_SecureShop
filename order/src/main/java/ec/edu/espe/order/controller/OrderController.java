@@ -1,7 +1,11 @@
 package ec.edu.espe.order.controller;
 
 import ec.edu.espe.order.dto.CreateOrderRequest;
+import ec.edu.espe.order.dto.CreateOrderItemRequest;
 import ec.edu.espe.order.dto.OrderResponse;
+import ec.edu.espe.order.dto.ReplaceOrderRequest;
+import ec.edu.espe.order.dto.UpdateItemQuantityRequest;
+import ec.edu.espe.order.dto.UpdateOrderStatusRequest;
 import ec.edu.espe.order.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +15,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/orders")
@@ -28,5 +34,55 @@ public class OrderController {
     public Page<OrderResponse> findAll(@PageableDefault(size = 20, sort = "createdAt",
             direction = Sort.Direction.DESC) Pageable pageable) {
         return service.findAll(pageable);
+    }
+
+    @GetMapping("/user/{userId}")
+    public Page<OrderResponse> findByUser(@PathVariable UUID userId,
+                                          @PageableDefault(size = 20, sort = "createdAt",
+                                                  direction = Sort.Direction.DESC) Pageable pageable) {
+        return service.findByUser(userId, pageable);
+    }
+
+    @GetMapping("/{id}")
+    public OrderResponse findById(@PathVariable UUID id) {
+        return service.findById(id);
+    }
+
+    @PutMapping("/{id}")
+    public OrderResponse replace(@PathVariable UUID id,
+                                 @Valid @RequestBody ReplaceOrderRequest request) {
+        return service.replace(id, request);
+    }
+
+    @PatchMapping("/{id}/status")
+    public OrderResponse changeStatus(@PathVariable UUID id,
+                                      @Valid @RequestBody UpdateOrderStatusRequest request) {
+        return service.changeStatus(id, request);
+    }
+
+    @PostMapping("/{orderId}/items")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse addItem(@PathVariable UUID orderId,
+                                 @Valid @RequestBody CreateOrderItemRequest request) {
+        return service.addItem(orderId, request);
+    }
+
+    @PatchMapping("/{orderId}/items/{itemId}")
+    public OrderResponse changeItemQuantity(@PathVariable UUID orderId,
+                                            @PathVariable UUID itemId,
+                                            @Valid @RequestBody UpdateItemQuantityRequest request) {
+        return service.changeItemQuantity(orderId, itemId, request);
+    }
+
+    @DeleteMapping("/{orderId}/items/{itemId}")
+    public OrderResponse removeItem(@PathVariable UUID orderId,
+                                    @PathVariable UUID itemId) {
+        return service.removeItem(orderId, itemId);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+        service.softDelete(id);
     }
 }
