@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: users_app
       POSTGRES_PASSWORD: ${USERS_DB_PASSWORD:?Configura USERS_DB_PASSWORD en .env}
     volumes:
-      - users-data:/var/lib/postgresql
+      - users-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
@@ -106,6 +106,8 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       USERS_SERVICE_URL: http://users:3001
       PRODUCTS_SERVICE_URL: http://products:8000
+      PRODUCTS_CONNECT_TIMEOUT_MS: ${PRODUCTS_CONNECT_TIMEOUT_MS:-1000}
+      PRODUCTS_READ_TIMEOUT_MS: ${PRODUCTS_READ_TIMEOUT_MS:-1000}
     depends_on:
       order-db:
         condition: service_healthy

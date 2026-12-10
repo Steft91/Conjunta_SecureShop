@@ -10,6 +10,8 @@ services:
     url: ${USERS_SERVICE_URL:http://users:3001}
   products:
     url: ${PRODUCTS_SERVICE_URL:http://products:8000}
+    connect-timeout-ms: ${PRODUCTS_CONNECT_TIMEOUT_MS:1000}
+    read-timeout-ms: ${PRODUCTS_READ_TIMEOUT_MS:1000}
 
 springdoc:
   api-docs:

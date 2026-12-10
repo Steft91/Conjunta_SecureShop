@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -18,8 +19,13 @@ import java.util.UUID;
 public class ProductServiceClient {
     private final RestClient client;
 
-    public ProductServiceClient(@Value("${services.products.url:http://products:8000}") String baseUrl) {
-        this.client = RestClient.builder().baseUrl(baseUrl).build();
+    public ProductServiceClient(@Value("${services.products.url:http://products:8000}") String baseUrl,
+                                @Value("${services.products.connect-timeout-ms:1000}") int connectTimeoutMs,
+                                @Value("${services.products.read-timeout-ms:1000}") int readTimeoutMs) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeoutMs);
+        factory.setReadTimeout(readTimeoutMs);
+        this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
     public CatalogProduct getProduct(UUID productId, String authorization) {

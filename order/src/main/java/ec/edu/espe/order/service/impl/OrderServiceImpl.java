@@ -172,6 +172,7 @@ public class OrderServiceImpl implements OrderService {
         }
         Order order = requireOrder(orderId);
         if (!order.getUserId().equals(actorId)) {
+            auditService.accessDenied(actorId, orderId, null);
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
                     "No puede operar sobre una orden de otra cuenta");
         }

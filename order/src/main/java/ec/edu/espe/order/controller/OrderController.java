@@ -38,6 +38,7 @@ public class OrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse create(@Valid @RequestBody CreateOrderRequest request, HttpServletRequest servletRequest) {
         AuthenticatedUser user = currentUser(servletRequest);
+        requireCreatePermission(user);
         request.setUserId(user.userId());
         return service.create(request, servletRequest.getHeader("Authorization"));
     }
@@ -129,5 +130,12 @@ public class OrderController {
 
     private void assertAccess(UUID orderId, AuthenticatedUser user, HttpServletRequest request) {
         service.assertAccess(orderId, user.userId(), user.hasRole("ADMIN") || user.hasRole("OPERADOR"));
+    }
+
+    private void requireCreatePermission(AuthenticatedUser user) {
+        if (!user.hasRole("CLIENTE") && !user.hasRole("ADMIN") && !user.hasRole("OPERADOR")) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "No posee permiso para crear órdenes");
+        }
     }
 }

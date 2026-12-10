@@ -27,6 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -109,6 +111,19 @@ class OrderServiceImplTest {
                 .isInstanceOf(BussinessException.class)
                 .extracting("status")
                 .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void revierteLaCreacionSiProductosFallaAntesDeGuardar() {
+        CreateOrderRequest request = requestWithItem(new BigDecimal("10.00"), 1);
+        doThrow(new BussinessException(HttpStatus.SERVICE_UNAVAILABLE, "Productos no disponible"))
+                .when(productServiceClient).enrich(any(CreateOrderItemRequest.class), any());
+
+        assertThatThrownBy(() -> service.create(request, "Bearer token"))
+                .isInstanceOf(BussinessException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        verify(repository, never()).save(any(Order.class));
     }
 
     private CreateOrderRequest requestWithItem(BigDecimal price, int quantity) {
