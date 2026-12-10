@@ -49,4 +49,4 @@ El commit `cb5075a` agregó timeouts configurables para Productos, permiso basad
 
 Pendientes de evidencia: `CHECK` directo en MySQL, rollback después de un fallo dentro de la transacción, dependencia lenta con timeout, cuenta autenticada sin permiso de creación y evento `order.access-denied` para una orden ajena.
 
-La guía de ejecución de estas comprobaciones está en [`../GUIA_EJECUCION_FINAL.md`](../GUIA_EJECUCION_FINAL.md). La prueba automatizada de integridad se encuentra en `order/src/test/java/ec/edu/espe/order/OrderIntegrityIntegrationTest.java`.
+La prueba automatizada de integridad se encuentra en `order/src/test/java/ec/edu/espe/order/OrderIntegrityIntegrationTest.java`.

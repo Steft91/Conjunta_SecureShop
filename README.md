@@ -135,7 +135,6 @@ En cada rechazo se verificó que no quedaran filas parciales en `orders` ni en `
 
 Las pruebas directas de restricciones MySQL, rollback transaccional y timeout de una dependencia lenta deben ejecutarse y agregarse a la carpeta de evidencias antes del cierre definitivo de la evaluación.
 
-La secuencia reproducible para cerrar esas evidencias está en [`docs/evidencias/GUIA_EJECUCION_FINAL.md`](docs/evidencias/GUIA_EJECUCION_FINAL.md).
 
 ## Pruebas automatizadas
 
