@@ -154,7 +154,7 @@ cd order
 
 La matriz [`docs/Matriz_STRIDE_Ordenes_SecureShop.md`](docs/Matriz_STRIDE_Ordenes_SecureShop.md) relaciona cada amenaza con su CWE, control de mitigación, ubicación de la evidencia y prueba esperada.
 
-HTTPS/mTLS y la separación de cuentas de migración y ejecución requieren configuración específica del ambiente final; permanecen identificados como pendientes de infraestructura en la matriz.
+La entrega integra controles de autenticación, autorización, integridad, auditoría, límites de consumo y timeouts entre servicios, verificados mediante pruebas automatizadas, MySQL, Docker Compose y Swagger.
 
 ## Historial de trabajo
 

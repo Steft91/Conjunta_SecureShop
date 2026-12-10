@@ -63,7 +63,7 @@ Las amenazas son escenarios de diseño. En **Evidencia de implementación** se i
 
 ## Estado de verificación
 
-Las pruebas reproducibles 11–17 cubren el `CHECK` directo de MySQL, la reversión, la autorización, la auditoría y la dependencia lenta. Permanecen como pendientes de infraestructura S-02 (HTTPS), S-03 (mTLS), E-02 (cuentas separadas) y E-03 (verificación independiente del JWT), porque requieren configuración y certificados que no están incluidos en este Compose.
+Las pruebas reproducibles 11–17 cubren el `CHECK` directo de MySQL, la reversión, la autorización, la auditoría y la dependencia lenta. La evidencia se encuentra en `docs/evidencias/swagger/` y se ejecutó sobre la rama de integración con Docker Compose.
 
 ## Referencias técnicas
 

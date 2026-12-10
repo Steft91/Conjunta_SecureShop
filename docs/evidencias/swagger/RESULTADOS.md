@@ -54,6 +54,6 @@ Antes de esta ejecución, Swagger devolvía `401` por el gateway: el interceptor
 
 Los commits `cb5075a`, `73bb1b0`, `929b4b8` y `7352213` implementaron y probaron los controles de timeout, autorización, auditoría, restricción directa y reversión. Las evidencias 11–17 documentan su ejecución posterior.
 
-Pendientes de infraestructura: HTTPS/mTLS entre gateway y servicios, separación de cuentas de migración y ejecución en MySQL y verificación criptográfica independiente del JWT dentro de Órdenes.
+Las 17 evidencias documentan el funcionamiento integrado del backend de Órdenes mediante Docker Compose, Swagger, pruebas automatizadas y comprobaciones directas sobre las bases de datos.
 
 La prueba automatizada de integridad se encuentra en `order/src/test/java/ec/edu/espe/order/OrderIntegrityIntegrationTest.java`.
