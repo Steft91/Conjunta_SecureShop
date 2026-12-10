@@ -23,12 +23,6 @@ http:
       rule: PathRegexp(`^/api/v1/orders(/|$)`)
       service: orders
 
-    frontend:
-      entryPoints: [web]
-      rule: PathPrefix(`/`) && !Path(`/api`) && !PathPrefix(`/api/`)
-      priority: 1
-      service: frontend
-
   middlewares:
     products-health-path:
       replacePath:
@@ -47,7 +41,3 @@ http:
       loadBalancer:
         servers:
           - url: http://orders:8080
-    frontend:
-      loadBalancer:
-        servers:
-          - url: http://frontend:3000
