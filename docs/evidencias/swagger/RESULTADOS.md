@@ -48,3 +48,5 @@ Antes de esta ejecución, Swagger devolvía `401` por el gateway: el interceptor
 El commit `cb5075a` agregó timeouts configurables para Productos, permiso basado en rol para crear órdenes, auditoría de denegaciones por orden, una prueba automatizada de fallo antes de guardar y `order/scripts/verify-constraints.sql` para la comprobación directa en MySQL. Estas correcciones requieren repetir las pruebas y añadir sus capturas antes de declarar completas las 18 amenazas.
 
 Pendientes de evidencia: `CHECK` directo en MySQL, rollback después de un fallo dentro de la transacción, dependencia lenta con timeout, cuenta autenticada sin permiso de creación y evento `order.access-denied` para una orden ajena.
+
+La guía de ejecución de estas comprobaciones está en [`../GUIA_EJECUCION_FINAL.md`](../GUIA_EJECUCION_FINAL.md). La prueba automatizada de integridad se encuentra en `order/src/test/java/ec/edu/espe/order/OrderIntegrityIntegrationTest.java`.
