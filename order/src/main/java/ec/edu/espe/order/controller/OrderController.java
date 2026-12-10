@@ -69,7 +69,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse findById(@PathVariable UUID id) {
+    public OrderResponse findById(@PathVariable UUID id, HttpServletRequest servletRequest) {
+        assertAccess(id, currentUser(servletRequest), servletRequest);
         return service.findById(id);
     }
 
@@ -77,12 +78,15 @@ public class OrderController {
     public OrderResponse replace(@PathVariable UUID id,
                                  @Valid @RequestBody ReplaceOrderRequest request,
                                  HttpServletRequest servletRequest) {
+        assertAccess(id, currentUser(servletRequest), servletRequest);
         return service.replace(id, request, servletRequest.getHeader("Authorization"));
     }
 
     @PatchMapping("/{id}/status")
     public OrderResponse changeStatus(@PathVariable UUID id,
-                                      @Valid @RequestBody UpdateOrderStatusRequest request) {
+                                      @Valid @RequestBody UpdateOrderStatusRequest request,
+                                      HttpServletRequest servletRequest) {
+        assertAccess(id, currentUser(servletRequest), servletRequest);
         return service.changeStatus(id, request);
     }
 
@@ -91,29 +95,39 @@ public class OrderController {
     public OrderResponse addItem(@PathVariable UUID orderId,
                                  @Valid @RequestBody CreateOrderItemRequest request,
                                  HttpServletRequest servletRequest) {
+        assertAccess(orderId, currentUser(servletRequest), servletRequest);
         return service.addItem(orderId, request, servletRequest.getHeader("Authorization"));
     }
 
     @PatchMapping("/{orderId}/items/{itemId}")
     public OrderResponse changeItemQuantity(@PathVariable UUID orderId,
                                             @PathVariable UUID itemId,
-                                            @Valid @RequestBody UpdateItemQuantityRequest request) {
+                                            @Valid @RequestBody UpdateItemQuantityRequest request,
+                                            HttpServletRequest servletRequest) {
+        assertAccess(orderId, currentUser(servletRequest), servletRequest);
         return service.changeItemQuantity(orderId, itemId, request);
     }
 
     @DeleteMapping("/{orderId}/items/{itemId}")
     public OrderResponse removeItem(@PathVariable UUID orderId,
-                                    @PathVariable UUID itemId) {
+                                    @PathVariable UUID itemId,
+                                    HttpServletRequest servletRequest) {
+        assertAccess(orderId, currentUser(servletRequest), servletRequest);
         return service.removeItem(orderId, itemId);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable UUID id, HttpServletRequest servletRequest) {
+        assertAccess(id, currentUser(servletRequest), servletRequest);
         service.softDelete(id);
     }
 
     private AuthenticatedUser currentUser(HttpServletRequest request) {
         return (AuthenticatedUser) request.getAttribute(OrderSecurityInterceptor.CURRENT_USER);
+    }
+
+    private void assertAccess(UUID orderId, AuthenticatedUser user, HttpServletRequest request) {
+        service.assertAccess(orderId, user.userId(), user.hasRole("ADMIN") || user.hasRole("OPERADOR"));
     }
 }

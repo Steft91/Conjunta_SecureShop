@@ -18,5 +18,6 @@ public interface OrderService {
     OrderResponse changeItemQuantity(UUID orderId, UUID itemId, UpdateItemQuantityRequest request);
     OrderResponse removeItem(UUID orderId, UUID itemId);
     void softDelete(UUID id);
+    void assertAccess(UUID orderId, UUID actorId, boolean elevated);
     //completar estudiantes :) x bonificación
 }

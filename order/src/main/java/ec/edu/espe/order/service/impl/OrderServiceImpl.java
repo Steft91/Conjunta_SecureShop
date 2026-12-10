@@ -164,6 +164,19 @@ public class OrderServiceImpl implements OrderService {
         order.touch();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public void assertAccess(UUID orderId, UUID actorId, boolean elevated) {
+        if (elevated) {
+            return;
+        }
+        Order order = requireOrder(orderId);
+        if (!order.getUserId().equals(actorId)) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "No puede operar sobre una orden de otra cuenta");
+        }
+    }
+
 
     //FUNCIONES AUXILIARES
     private Order requireOrder(UUID id) {
