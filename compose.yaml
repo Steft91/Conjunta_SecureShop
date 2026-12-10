@@ -2,7 +2,7 @@ name: secureshop
 
 services:
   users-db:
-    image: postgres:18-alpine
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: users_db
       POSTGRES_USER: users_app
