@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+/usuarios-demo.txt
+/credentials/
+client_secret_*.json
+
+# Plan de coordinación compartido fuera del repositorio
+/docs/PLAN_TRABAJO_PARALELO_ORDENES.md
