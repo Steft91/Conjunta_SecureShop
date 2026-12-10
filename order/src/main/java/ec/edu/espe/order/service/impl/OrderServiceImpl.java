@@ -6,6 +6,7 @@ import ec.edu.espe.order.entity.OrderItem;
 import ec.edu.espe.order.entity.OrderStatus;
 import ec.edu.espe.order.exception.BussinessException;
 import ec.edu.espe.order.integration.ProductServiceClient;
+import ec.edu.espe.order.audit.AuditService;
 import ec.edu.espe.order.repository.OrderRepository;
 import ec.edu.espe.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class OrderServiceImpl implements OrderService {
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("999999999999.99");
     private final OrderRepository repository;
     private final ProductServiceClient productServiceClient;
+    private final AuditService auditService;
 
     @Override
     @Transactional
@@ -51,6 +53,7 @@ public class OrderServiceImpl implements OrderService {
         recalculate(order);
 
         Order savedOrder = repository.save(order);
+        auditService.orderCreated(order.getUserId(), savedOrder.getId(), null);
 
         return toResponse(savedOrder);
     }

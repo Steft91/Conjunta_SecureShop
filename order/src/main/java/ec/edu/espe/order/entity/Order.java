@@ -17,6 +17,7 @@ import java.util.UUID;
         @Index(name = "idx_order_status", columnList = "order_status"),
         @Index(name = "idx_order_created_at", columnList = "created_at")
 })
+@org.hibernate.annotations.Check(constraints = "total > 0")
 @Data
 @Getter
 @Setter

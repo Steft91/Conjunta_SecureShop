@@ -15,6 +15,7 @@ import java.util.UUID;
         },
         indexes = @Index(name = "idx_order_item_product_id", columnList = "product_id")
 )
+@org.hibernate.annotations.Check(constraints = "quantity > 0 AND quantity <= 100 AND unit_price > 0 AND subtotal > 0")
 @Getter
 @Setter
 @NoArgsConstructor

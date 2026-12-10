@@ -9,6 +9,7 @@ import ec.edu.espe.order.entity.OrderStatus;
 import ec.edu.espe.order.exception.BussinessException;
 import ec.edu.espe.order.repository.OrderRepository;
 import ec.edu.espe.order.integration.ProductServiceClient;
+import ec.edu.espe.order.audit.AuditService;
 import ec.edu.espe.order.service.impl.OrderServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +37,9 @@ class OrderServiceImplTest {
 
     @Mock
     private ProductServiceClient productServiceClient;
+
+    @Mock
+    private AuditService auditService;
 
     @InjectMocks
     private OrderServiceImpl service;
