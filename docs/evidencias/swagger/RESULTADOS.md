@@ -27,6 +27,13 @@
 | 08 | [08-limite-de-solicitudes.png](08-limite-de-solicitudes.png) | `amendoza` hace 60 solicitudes a `GET /api/v1/orders/user/{userId}` en el mismo minuto (todas `200`) y luego la 61.ª en Swagger | `429` | `429 Too Many Requests`; otra cuenta (`mgomez`) siguió recibiendo `200` en ese momento | Sin cambios (consulta) | PASS |
 | 09 | [09-estado-inicial-pendiente.png](09-estado-inicial-pendiente.png) | Creación con `"status": "COMPLETED"` y `"total": 0.01` en el cuerpo | Queda `PENDING` o se rechaza | `201`, `status: PENDING`, total 89.99 (precio de catálogo de PROD-005) | 2/2 → 3/3 | PASS |
 | 10 | [10-auditoria.png](10-auditoria.png) | Consulta de `audit_events` y búsqueda en `docker compose logs` de orders, users, products y gateway | Auditoría sin secretos | 3 eventos `order.created` con cuenta, orden, correlación y fecha. 0 de 3 tokens usados encontrados en logs o auditoría, 0 encabezados `Bearer <valor>` y 0 apariciones de la contraseña de demostración | Final: 3/3 | PASS |
+| 11 | [11-integridad-rollback-jpa.png](11-integridad-rollback-jpa.png) | `OrderIntegrityIntegrationTest` intenta guardar un ítem con `quantity = 0` | Error de integridad y cero órdenes persistidas | `Check constraint violation`; la prueba terminó `BUILD SUCCESS` sin filas parciales | Base H2 aislada: 0 filas persistidas | PASS |
+| 12 | [12-creacion-valida-para-check.png](12-creacion-valida-para-check.png) | Creación válida de una orden con PROD-002 | `201` y `PENDING` | Orden creada con precio oficial del catálogo | 0/0 → 1/1 | PASS |
+| 13 | [13-check-directo-mysql.png](13-check-directo-mysql.png) | `order/scripts/verify-constraints.sql` con `quantity = 0` | MySQL rechaza el registro y no aumenta `order_items` | `ERROR 3819 (HY000): Check constraint 'order_items_chk_1' is violated`; `items_antes = 1`, `items_despues = 1` | 1 → 1 | PASS |
+| 14 | [14-acceso-orden-ajena-auditoria.png](14-acceso-orden-ajena-auditoria.png) | `lcastro` consulta una orden de otra cuenta con `X-Request-Id` | `403` y evento `order.access-denied` | `403 Forbidden`; evento registrado con actor y correlación | Sin cambios | PASS |
+| 15 | [15-timeout-productos.png](15-timeout-productos.png) | Product Service detenido durante `POST /orders` | `503` sin nueva orden | `503 Service Unavailable`; `orders` conservó el conteo | 1 → 1 | PASS |
+| 16 | [16-creacion-sin-permiso.png](16-creacion-sin-permiso.png) | Cuenta `cvega` autenticada sin roles activos intenta crear | `403` sin nueva orden | `403 Forbidden`; el conteo permaneció igual | 1 → 1 | PASS |
+| 17 | [17-timeout-dependencia-lenta.png](17-timeout-dependencia-lenta.png) | Dependencia de prueba responde después de 3 segundos | `503` dentro del timeout de 1 segundo | `503 Service Unavailable` antes de recibir la respuesta lenta | Sin nueva fila | PASS |
 
 Estado final de la base: `orders = 3`, `order_items = 3`, `audit_events = 3`. Corresponden a las tres creaciones exitosas (01, 04 y 09); ningún rechazo dejó filas parciales.
 
@@ -39,14 +46,14 @@ Antes de esta ejecución, Swagger devolvía `401` por el gateway: el interceptor
 - **401 y 429 sin cuerpo.** El interceptor responde solo con el código; las demás respuestas usan el formato `ApiError`.
 - **Campos de servidor ignorados, no rechazados.** En la prueba 04 los campos monetarios enviados se sustituyen por los del catálogo, y en la 09 el `status`/`total` enviados se ignoran. La guía acepta ambos comportamientos; la matriz STRIDE (T-02/T-03) propone además responder `422`.
 - **Correlación de auditoría.** El `correlation_id` de los eventos se genera en el servidor (UUID aleatorio) en lugar de tomarse del `X-Request-Id` de la solicitud.
-- **Denegación sin evento.** La consulta denegada de la prueba 05 no generó un evento `order.access-denied` (el registro existe solo para el listado global y la consulta por usuario).
+- **Prueba 05 histórica.** La captura original no generó un evento `order.access-denied`; la prueba 14 repitió el caso después de la corrección y sí dejó el evento esperado.
 - **Identificadores en binario.** `audit_events.actor_id` y `order_id` se almacenan como `BINARY(36)`; para leerlos se usa `BIN_TO_UUID(LEFT(col,16))`, como en la captura 10.
-- **Tiempo máximo sin configurar.** El cliente de Productos no define un tiempo máximo de espera explícito. La prueba 07 cubre una dependencia detenida, no una lenta (STRIDE D-02).
+- **Pruebas de dependencia.** La prueba 07 cubre indisponibilidad y la 17 cubre una respuesta lenta con timeout explícito.
 
 ## Actualización posterior a las pruebas
 
-El commit `cb5075a` agregó timeouts configurables para Productos, permiso basado en rol para crear órdenes, auditoría de denegaciones por orden, una prueba automatizada de fallo antes de guardar y `order/scripts/verify-constraints.sql` para la comprobación directa en MySQL. Estas correcciones requieren repetir las pruebas y añadir sus capturas antes de declarar completas las 18 amenazas.
+Los commits `cb5075a`, `73bb1b0`, `929b4b8` y `7352213` implementaron y probaron los controles de timeout, autorización, auditoría, restricción directa y reversión. Las evidencias 11–17 documentan su ejecución posterior.
 
-Pendientes de evidencia: `CHECK` directo en MySQL, rollback después de un fallo dentro de la transacción, dependencia lenta con timeout, cuenta autenticada sin permiso de creación y evento `order.access-denied` para una orden ajena.
+Pendientes de infraestructura: HTTPS/mTLS entre gateway y servicios, separación de cuentas de migración y ejecución en MySQL y verificación criptográfica independiente del JWT dentro de Órdenes.
 
 La prueba automatizada de integridad se encuentra en `order/src/test/java/ec/edu/espe/order/OrderIntegrityIntegrationTest.java`.

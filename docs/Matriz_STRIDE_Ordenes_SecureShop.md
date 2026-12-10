@@ -63,7 +63,7 @@ Las amenazas son escenarios de diseño. En **Evidencia de implementación** se i
 
 ## Estado de verificación
 
-La matriz define los controles objetivo. Las filas que dependen de HTTPS/mTLS, una cuenta de migraciones separada, una prueba directa de MySQL o una dependencia lenta deben marcarse como `PENDIENTE` hasta contar con ejecución reproducible y evidencia asociada.
+Las pruebas reproducibles 11–17 cubren el `CHECK` directo de MySQL, la reversión, la autorización, la auditoría y la dependencia lenta. Permanecen como pendientes de infraestructura S-02 (HTTPS), S-03 (mTLS), E-02 (cuentas separadas) y E-03 (verificación independiente del JWT), porque requieren configuración y certificados que no están incluidos en este Compose.
 
 ## Referencias técnicas
 

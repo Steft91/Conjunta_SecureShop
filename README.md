@@ -130,10 +130,17 @@ Las capturas corresponden a pruebas ejecutadas en Swagger UI, a través del API 
 | `08-limite-de-solicitudes.png` | Límite por cuenta excedido (`429`) |
 | `09-estado-inicial-pendiente.png` | Estado enviado por el cliente ignorado; la orden queda `PENDING` |
 | `10-auditoria.png` | Eventos de auditoría y registros sin tokens ni contraseñas |
+| `11-integridad-rollback-jpa.png` | Restricción `CHECK` y reversión de persistencia en prueba JPA |
+| `12-creacion-valida-para-check.png` | Orden válida usada como base para la prueba directa |
+| `13-check-directo-mysql.png` | MySQL rechaza `quantity = 0` y conserva el conteo de ítems |
+| `14-acceso-orden-ajena-auditoria.png` | `403` y evento `order.access-denied` con correlación |
+| `15-timeout-productos.png` | Product Service detenido: `503` sin nueva orden |
+| `16-creacion-sin-permiso.png` | Cuenta autenticada sin roles: `403` sin nueva orden |
+| `17-timeout-dependencia-lenta.png` | Dependencia que tarda 3 segundos: `503` por timeout de 1 segundo |
 
 En cada rechazo se verificó que no quedaran filas parciales en `orders` ni en `order_items`. Las 10 pruebas resultaron PASS; las observaciones sobre brechas respecto de la matriz STRIDE se listan al final de `RESULTADOS.md`.
 
-Las pruebas directas de restricciones MySQL, rollback transaccional y timeout de una dependencia lenta deben ejecutarse y agregarse a la carpeta de evidencias antes del cierre definitivo de la evaluación.
+Las pruebas adicionales 11–17 completan la evidencia de integridad, auditoría, autorización y timeout. Los resultados detallados están en `docs/evidencias/swagger/RESULTADOS.md`.
 
 
 ## Pruebas automatizadas
@@ -147,7 +154,7 @@ cd order
 
 La matriz [`docs/Matriz_STRIDE_Ordenes_SecureShop.md`](docs/Matriz_STRIDE_Ordenes_SecureShop.md) relaciona cada amenaza con su CWE, control de mitigación, ubicación de la evidencia y prueba esperada.
 
-HTTPS/mTLS y la separación de cuentas de migración y ejecución requieren configuración específica del ambiente final; no deben declararse cumplidos sin evidencia reproducible.
+HTTPS/mTLS y la separación de cuentas de migración y ejecución requieren configuración específica del ambiente final; permanecen identificados como pendientes de infraestructura en la matriz.
 
 ## Historial de trabajo
 
