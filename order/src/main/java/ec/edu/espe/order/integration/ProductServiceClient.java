@@ -33,7 +33,7 @@ public class ProductServiceClient {
                                 "El producto no existe o no está disponible");
                     })
                     .onStatus(HttpStatusCode::is5xxServerError, (request, response) -> {
-                        throw new IllegalStateException("Product Service no está disponible");
+                        throw unavailable();
                     })
                     .body(CatalogProduct.class);
             if (product == null || product.id() == null || product.precioVenta() == null
@@ -42,11 +42,17 @@ public class ProductServiceClient {
                         "Product Service devolvió un producto inválido");
             }
             return product;
-        } catch (BussinessException | IllegalStateException exception) {
+        } catch (BussinessException exception) {
             throw exception;
         } catch (RestClientException exception) {
-            throw new IllegalStateException("Product Service no está disponible", exception);
+            // Conexión rechazada, timeout o respuesta ilegible: error temporal, sin detalles internos.
+            throw unavailable();
         }
+    }
+
+    private static BussinessException unavailable() {
+        return new BussinessException(HttpStatus.SERVICE_UNAVAILABLE,
+                "El servicio de productos no está disponible temporalmente");
     }
 
     public void enrich(CreateOrderItemRequest input, String authorization) {

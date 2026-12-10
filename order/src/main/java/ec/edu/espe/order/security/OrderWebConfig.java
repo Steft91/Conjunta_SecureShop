@@ -14,6 +14,13 @@ public class OrderWebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(securityInterceptor)
                 .addPathPatterns("/api/v1/orders/**")
-                .excludePathPatterns("/api/v1/orders/health");
+                .excludePathPatterns(
+                        "/api/v1/orders/health",
+                        // Documentación OpenAPI/Swagger: pública para leerla. Las operaciones
+                        // que se ejecutan desde Swagger siguen exigiendo el Bearer.
+                        "/api/v1/orders/swagger-ui.html",
+                        "/api/v1/orders/swagger-ui/**",
+                        "/api/v1/orders/v3/api-docs",
+                        "/api/v1/orders/v3/api-docs/**");
     }
 }
