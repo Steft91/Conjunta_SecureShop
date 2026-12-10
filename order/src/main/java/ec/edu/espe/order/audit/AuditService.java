@@ -16,6 +16,10 @@ public class AuditService {
         repository.save(new AuditEvent("order.created", actorId, orderId, safeCorrelationId(correlationId)));
     }
 
+    public void accessDenied(UUID actorId, UUID orderId, String correlationId) {
+        repository.save(new AuditEvent("order.access-denied", actorId, orderId, safeCorrelationId(correlationId)));
+    }
+
     private String safeCorrelationId(String correlationId) {
         if (correlationId == null || correlationId.isBlank()) {
             return UUID.randomUUID().toString();

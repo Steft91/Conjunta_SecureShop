@@ -78,10 +78,11 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponse replace(UUID id, ReplaceOrderRequest request) {
+    public OrderResponse replace(UUID id, ReplaceOrderRequest request, String authorization) {
         Order order = requireOrder(id);
         requirePending(order);
         validateDistinctProducts(request.getItems());
+        request.getItems().forEach(item -> productServiceClient.enrich(item, authorization));
 
         order.getItems().clear();
         for (CreateOrderItemRequest item : request.getItems()) {
@@ -108,9 +109,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponse addItem(UUID orderId, CreateOrderItemRequest request) {
+    public OrderResponse addItem(UUID orderId, CreateOrderItemRequest request, String authorization) {
         Order order = requireOrder(orderId);
         requirePending(order);
+        productServiceClient.enrich(request, authorization);
         if (order.getItems().stream().anyMatch(item -> item.getProductId().equals(request.getProductId()))) {
             throw new BussinessException(HttpStatus.CONFLICT,
                     "No se puede repetir productId dentro de una orden; aumente quantity");

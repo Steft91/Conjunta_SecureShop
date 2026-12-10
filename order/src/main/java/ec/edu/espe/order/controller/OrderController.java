@@ -9,6 +9,7 @@ import ec.edu.espe.order.dto.UpdateOrderStatusRequest;
 import ec.edu.espe.order.service.OrderService;
 import ec.edu.espe.order.security.AuthenticatedUser;
 import ec.edu.espe.order.security.OrderSecurityInterceptor;
+import ec.edu.espe.order.audit.AuditService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequiredArgsConstructor
 public class OrderController {
     private final OrderService service;
+    private final AuditService auditService;
 
     @GetMapping("/health")
     public java.util.Map<String, String> health() {
@@ -42,7 +44,13 @@ public class OrderController {
 
     @GetMapping
     public Page<OrderResponse> findAll(@PageableDefault(size = 20, sort = "createdAt",
-            direction = Sort.Direction.DESC) Pageable pageable) {
+            direction = Sort.Direction.DESC) Pageable pageable, HttpServletRequest servletRequest) {
+        AuthenticatedUser user = currentUser(servletRequest);
+        if (!user.hasRole("ADMIN") && !user.hasRole("OPERADOR")) {
+            auditService.accessDenied(user.userId(), null, servletRequest.getHeader("X-Request-Id"));
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Solo operadores y administradores pueden listar todas las órdenes");
+        }
         return service.findAll(pageable);
     }
 
@@ -53,6 +61,7 @@ public class OrderController {
                                           HttpServletRequest servletRequest) {
         AuthenticatedUser user = currentUser(servletRequest);
         if (!user.userId().equals(userId) && !user.hasRole("ADMIN") && !user.hasRole("OPERADOR")) {
+            auditService.accessDenied(user.userId(), null, servletRequest.getHeader("X-Request-Id"));
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
                     "No puede consultar órdenes de otra cuenta");
         }
@@ -66,8 +75,9 @@ public class OrderController {
 
     @PutMapping("/{id}")
     public OrderResponse replace(@PathVariable UUID id,
-                                 @Valid @RequestBody ReplaceOrderRequest request) {
-        return service.replace(id, request);
+                                 @Valid @RequestBody ReplaceOrderRequest request,
+                                 HttpServletRequest servletRequest) {
+        return service.replace(id, request, servletRequest.getHeader("Authorization"));
     }
 
     @PatchMapping("/{id}/status")
@@ -79,8 +89,9 @@ public class OrderController {
     @PostMapping("/{orderId}/items")
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse addItem(@PathVariable UUID orderId,
-                                 @Valid @RequestBody CreateOrderItemRequest request) {
-        return service.addItem(orderId, request);
+                                 @Valid @RequestBody CreateOrderItemRequest request,
+                                 HttpServletRequest servletRequest) {
+        return service.addItem(orderId, request, servletRequest.getHeader("Authorization"));
     }
 
     @PatchMapping("/{orderId}/items/{itemId}")
