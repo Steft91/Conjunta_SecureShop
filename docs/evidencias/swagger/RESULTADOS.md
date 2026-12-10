@@ -42,3 +42,9 @@ Antes de esta ejecución, Swagger devolvía `401` por el gateway: el interceptor
 - **Denegación sin evento.** La consulta denegada de la prueba 05 no generó un evento `order.access-denied` (el registro existe solo para el listado global y la consulta por usuario).
 - **Identificadores en binario.** `audit_events.actor_id` y `order_id` se almacenan como `BINARY(36)`; para leerlos se usa `BIN_TO_UUID(LEFT(col,16))`, como en la captura 10.
 - **Tiempo máximo sin configurar.** El cliente de Productos no define un tiempo máximo de espera explícito. La prueba 07 cubre una dependencia detenida, no una lenta (STRIDE D-02).
+
+## Actualización posterior a las pruebas
+
+El commit `cb5075a` agregó timeouts configurables para Productos, permiso basado en rol para crear órdenes, auditoría de denegaciones por orden, una prueba automatizada de fallo antes de guardar y `order/scripts/verify-constraints.sql` para la comprobación directa en MySQL. Estas correcciones requieren repetir las pruebas y añadir sus capturas antes de declarar completas las 18 amenazas.
+
+Pendientes de evidencia: `CHECK` directo en MySQL, rollback después de un fallo dentro de la transacción, dependencia lenta con timeout, cuenta autenticada sin permiso de creación y evento `order.access-denied` para una orden ajena.

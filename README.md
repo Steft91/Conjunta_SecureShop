@@ -51,6 +51,8 @@ cp .env.example .env
 
 Configura en `.env` los valores `USERS_DB_PASSWORD`, `PRODUCT_DB_PASSWORD`, `ORDER_DB_PASSWORD`, `ORDER_DB_ROOT_PASSWORD` y un `JWT_SECRET` de al menos 32 caracteres. No publiques `.env`.
 
+Los timeouts de Product Service se pueden ajustar con `PRODUCTS_CONNECT_TIMEOUT_MS` y `PRODUCTS_READ_TIMEOUT_MS`; el valor predeterminado es `1000` ms.
+
 ```bash
 docker compose config --quiet
 docker compose up --build -d --wait
@@ -131,6 +133,8 @@ Las capturas corresponden a pruebas ejecutadas en Swagger UI, a través del API 
 
 En cada rechazo se verificó que no quedaran filas parciales en `orders` ni en `order_items`. Las 10 pruebas resultaron PASS; las observaciones sobre brechas respecto de la matriz STRIDE se listan al final de `RESULTADOS.md`.
 
+Las pruebas directas de restricciones MySQL, rollback transaccional y timeout de una dependencia lenta deben ejecutarse y agregarse a la carpeta de evidencias antes del cierre definitivo de la evaluación.
+
 ## Pruebas automatizadas
 
 ```bash
@@ -141,6 +145,8 @@ cd order
 ## STRIDE
 
 La matriz [`docs/Matriz_STRIDE_Ordenes_SecureShop.md`](docs/Matriz_STRIDE_Ordenes_SecureShop.md) relaciona cada amenaza con su CWE, control de mitigación, ubicación de la evidencia y prueba esperada.
+
+HTTPS/mTLS y la separación de cuentas de migración y ejecución requieren configuración específica del ambiente final; no deben declararse cumplidos sin evidencia reproducible.
 
 ## Historial de trabajo
 

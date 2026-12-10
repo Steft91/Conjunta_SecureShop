@@ -61,6 +61,10 @@ Las amenazas son escenarios de diseño. En **Evidencia de implementación** se i
 | E-02 | Elevación de privilegios | Permisos de la cuenta de base de datos | La cuenta de ejecución de Órdenes puede cambiar el esquema o acceder a bases de otros servicios, más allá de sus funciones. | [CWE-250](https://cwe.mitre.org/data/definitions/250.html). La cuenta se ejecuta con privilegios innecesarios para crear y consultar órdenes. | Separar la cuenta de migraciones y la de ejecución. Otorgar a la cuenta de aplicación los permisos necesarios sobre las tablas de Órdenes. | Migración de roles y permisos y configuración de la cuenta de conexión de Órdenes. | Comprobar en una base de pruebas que la cuenta realiza sus operaciones permitidas y que carece de permisos para alterar el esquema o conectarse a las bases de otros servicios. |
 | E-03 | Elevación de privilegios | Autenticidad de los permisos representados en la sesión | Órdenes podría conceder un permiso al interpretar datos de una credencial cuya autenticidad no se ha comprobado. | [CWE-347](https://cwe.mitre.org/data/definitions/347.html). Una firma no verificada permite considerar confiables los atributos sobre los que se decide el acceso. | Verificar firma, emisor, audiencia y vencimiento antes de consultar permisos vigentes o ejecutar la operación. | Configuración del verificador de credenciales en Órdenes y prueba unitaria de esta verificación. | Usar una credencial de prueba con una firma no confiable. Se espera `401` y ninguna invocación al controlador de creación. |
 
+## Estado de verificación
+
+La matriz define los controles objetivo. Las filas que dependen de HTTPS/mTLS, una cuenta de migraciones separada, una prueba directa de MySQL o una dependencia lenta deben marcarse como `PENDIENTE` hasta contar con ejecución reproducible y evidencia asociada.
+
 ## Referencias técnicas
 
 - Microsoft. [Modelo de amenazas STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
