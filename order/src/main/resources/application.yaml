@@ -1,3 +1,10 @@
 spring:
   application:
     name: order
+  mvc:
+    problemdetails:
+      enabled: false
+
+services:
+  users:
+    url: ${USERS_SERVICE_URL:http://users:3001}

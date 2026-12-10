@@ -7,6 +7,8 @@ import ec.edu.espe.order.dto.ReplaceOrderRequest;
 import ec.edu.espe.order.dto.UpdateItemQuantityRequest;
 import ec.edu.espe.order.dto.UpdateOrderStatusRequest;
 import ec.edu.espe.order.service.OrderService;
+import ec.edu.espe.order.security.AuthenticatedUser;
+import ec.edu.espe.order.security.OrderSecurityInterceptor;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/v1/orders")
@@ -24,9 +27,16 @@ import java.util.UUID;
 public class OrderController {
     private final OrderService service;
 
+    @GetMapping("/health")
+    public java.util.Map<String, String> health() {
+        return java.util.Map.of("status", "ok", "service", "orders");
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse create(@Valid @RequestBody CreateOrderRequest request) {
+    public OrderResponse create(@Valid @RequestBody CreateOrderRequest request, HttpServletRequest servletRequest) {
+        AuthenticatedUser user = currentUser(servletRequest);
+        request.setUserId(user.userId());
         return service.create(request);
     }
 
@@ -39,7 +49,13 @@ public class OrderController {
     @GetMapping("/user/{userId}")
     public Page<OrderResponse> findByUser(@PathVariable UUID userId,
                                           @PageableDefault(size = 20, sort = "createdAt",
-                                                  direction = Sort.Direction.DESC) Pageable pageable) {
+                                                  direction = Sort.Direction.DESC) Pageable pageable,
+                                          HttpServletRequest servletRequest) {
+        AuthenticatedUser user = currentUser(servletRequest);
+        if (!user.userId().equals(userId) && !user.hasRole("ADMIN") && !user.hasRole("OPERADOR")) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "No puede consultar órdenes de otra cuenta");
+        }
         return service.findByUser(userId, pageable);
     }
 
@@ -84,5 +100,9 @@ public class OrderController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
         service.softDelete(id);
+    }
+
+    private AuthenticatedUser currentUser(HttpServletRequest request) {
+        return (AuthenticatedUser) request.getAttribute(OrderSecurityInterceptor.CURRENT_USER);
     }
 }
