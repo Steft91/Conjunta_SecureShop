@@ -10,3 +10,9 @@ services:
     url: ${USERS_SERVICE_URL:http://users:3001}
   products:
     url: ${PRODUCTS_SERVICE_URL:http://products:8000}
+
+springdoc:
+  api-docs:
+    path: /api/v1/orders/v3/api-docs
+  swagger-ui:
+    path: /api/v1/orders/swagger-ui.html

@@ -74,6 +74,11 @@ El script recibe los identificadores del entorno activo para no asumir UUID fijo
 
 El Gateway está disponible en `http://localhost:8088`. Las rutas principales son:
 
+La especificación y la interfaz Swagger de Órdenes están disponibles directamente en:
+
+- `http://localhost:8088/api/v1/orders/swagger-ui/index.html`
+- `http://localhost:8088/api/v1/orders/v3/api-docs`
+
 - `POST /api/v1/auth/login`
 - `GET /api/v1/auth/me`
 - `GET /api/v1/products/`
